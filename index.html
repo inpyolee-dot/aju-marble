@@ -4608,6 +4608,8 @@
         },
       ];
 
+      // ===== 공용 명예의 전당 (Google Apps Script 연동 + 로컬 백업) =====
+      const HOF_API_URL = 'https://script.google.com/macros/s/AKfycbyYzqgIKf0Y5CI9kBR3omjSNSIgCFQXXPIN-D8gBNRV6Ky8pjMbl3zlRhREPafMAxE1zg/exec'; // Google Apps Script 전 직원 공용 명예의 전당 URL
       const HOF_KEY = 'aju_marble_hof_v1';
       const CLEAR_KEY = 'aju_marble_cleared_v1';
 
@@ -4615,11 +4617,45 @@
         try { return JSON.parse(localStorage.getItem(HOF_KEY) || '[]'); }
         catch { return []; }
       }
-      function saveHof(entry) {
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      async function fetchSharedHof() {
+        if (!HOF_API_URL) return getHof();
+        try {
+          const res = await fetch(`${HOF_API_URL}?t=${Date.now()}`, { method: 'GET' });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.list)) {
+            localStorage.setItem(HOF_KEY, JSON.stringify(data.list.slice(0, 5)));
+            return data.list.slice(0, 5);
+          }
+        } catch (err) {
+          console.warn('공용 랭킹 조회 실패(로컬 폴백):', err);
+        }
+        return getHof();
+      }
+      async function saveHof(entry) {
         const list = getHof();
         list.push(entry);
         list.sort((a, b) => b.score - a.score);
         localStorage.setItem(HOF_KEY, JSON.stringify(list.slice(0, 5)));
+
+        if (!HOF_API_URL) return { shared: false };
+        try {
+          await fetch(HOF_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(entry),
+          });
+          return { shared: true };
+        } catch (err) {
+          console.warn('공용 랭킹 저장 실패(로컬 저장 완료):', err);
+          return { shared: false };
+        }
       }
       function getClearedLvs() {
         try { return JSON.parse(localStorage.getItem(CLEAR_KEY) || '[]'); }
@@ -6116,6 +6152,22 @@
         modalCard.classList.remove('lobby-wide', 'comic-wide');
       }
 
+      function buildHofRowsHTML(hof) {
+        const medals = ['🥇', '🥈', '🥉', '4', '5'];
+        return hof.length > 0
+          ? hof.map((r, i) => `
+              <div class="hof-rank-card ${i < 3 ? 'rank-' + (i + 1) : ''}">
+                <div class="hof-medal">${medals[i] || (i + 1)}</div>
+                <div class="hof-info">
+                  <div><strong>${escapeHtml(r.name)}</strong>${r.brainBadge ? '<span class="brain-badge">🧠 아주 브레인</span>' : ''}</div>
+                  <div style="font-size:10.5px;color:#94a3b8;">${escapeHtml(r.rank)} · ${escapeHtml(r.title)}${r.quizAcc !== undefined ? ` · 정답률 ${r.quizAcc}% / ${escapeHtml(r.avgSec)}초 / ${r.maxCombo}콤보` : ''}</div>
+                </div>
+                <div class="hof-score">${Number(r.score || 0).toLocaleString()}점</div>
+              </div>
+            `).join('')
+          : `<div style="font-size:12px;color:#94a3b8;padding:18px 4px;text-align:center;">아직 등록된 우수 사원이 없습니다.<br/>첫 명예의 전당 1위에 도전하세요!</div>`;
+      }
+
       function showSetupModal() {
         gameOver = false;
         busy = false;
@@ -6124,19 +6176,7 @@
         modalCard.classList.add('lobby-wide');
 
         const hof = getHof();
-        const medals = ['🥇', '🥈', '🥉', '4', '5'];
-        const hofHtml = hof.length > 0
-          ? hof.map((r, i) => `
-              <div class="hof-rank-card ${i < 3 ? 'rank-' + (i + 1) : ''}">
-                <div class="hof-medal">${medals[i]}</div>
-                <div class="hof-info">
-                  <div><strong>${r.name}</strong>${r.brainBadge ? '<span class="brain-badge">🧠 아주 브레인</span>' : ''}</div>
-                  <div style="font-size:10.5px;color:#94a3b8;">${r.rank} · ${r.title}${r.quizAcc !== undefined ? ` · 정답률 ${r.quizAcc}% / ${r.avgSec}초 / ${r.maxCombo}콤보` : ''}</div>
-                </div>
-                <div class="hof-score">${r.score.toLocaleString()}점</div>
-              </div>
-            `).join('')
-          : `<div style="font-size:12px;color:#94a3b8;padding:18px 4px;text-align:center;">아직 등록된 우수 사원이 없습니다.<br/>첫 명예의 전당 1위에 도전하세요!</div>`;
+        const hofHtml = buildHofRowsHTML(hof);
 
         const fallbackHeroSVG = `
           <svg class="lobby-hero-fallback" viewBox="0 0 460 440" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -6217,9 +6257,9 @@
                 <div class="hof-board">
                   <div class="hof-board-hd">
                     <span>🏆 이달의 우수 사원 TOP 5</span>
-                    <span style="font-size:11px;color:#94a3b8;">명예의 전당</span>
+                    <span style="font-size:11px;color:${HOF_API_URL ? '#34d399' : '#94a3b8'};" id="hofModeLabel">${HOF_API_URL ? '🌐 전 직원 실시간' : '명예의 전당'}</span>
                   </div>
-                  ${hofHtml}
+                  <div id="lobbyHofList">${hofHtml}</div>
                 </div>
               </div>
             </div>
@@ -6230,6 +6270,13 @@
           sfx.ensure();
           showStoryCutscene(1);
         });
+
+        if (HOF_API_URL) {
+          fetchSharedHof().then((freshList) => {
+            const listEl = document.getElementById('lobbyHofList');
+            if (listEl) listEl.innerHTML = buildHofRowsHTML(freshList);
+          });
+        }
       }
 
       // ===== 단계별 4컷 만화(웹툰) 스토리 인트로 데이터 & 연출 =====
@@ -7147,10 +7194,12 @@
           </div>
         `);
 
-        document.getElementById('saveHofBtn').addEventListener('click', () => {
+        document.getElementById('saveHofBtn').addEventListener('click', async () => {
+          const btn = document.getElementById('saveHofBtn');
           const raw = document.getElementById('hofNameInput').value.trim();
           const name = raw || '익명의 김아주';
-          saveHof({
+          if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+          const res = await saveHof({
             name,
             rank: currentDiff.rank.split(' ')[0],
             title: titles[0],
@@ -7160,7 +7209,9 @@
             maxCombo: quizStats.maxCombo,
             brainBadge: isAjuBrain,
           });
-          document.getElementById('hofInputRow').innerHTML = `<span style="color:#34d399;font-size:13px;font-weight:800;">🏆 명예의 전당에 등록되었습니다! (스크린샷으로 공유해보세요)</span>`;
+          document.getElementById('hofInputRow').innerHTML = res.shared
+            ? `<span style="color:#34d399;font-size:13px;font-weight:800;">🌐 전 직원 명예의 전당에 실시간 등록되었습니다!</span>`
+            : `<span style="color:#34d399;font-size:13px;font-weight:800;">🏆 명예의 전당에 등록되었습니다! (스크린샷으로 공유해보세요)</span>`;
         });
 
         const nextBtn = document.getElementById('nextDiffBtn');
