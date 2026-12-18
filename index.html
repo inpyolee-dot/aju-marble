@@ -4293,39 +4293,172 @@
 
       const GROUP_COLORS = Object.fromEntries(Object.entries(EFFICACY_META).map(([k, v]) => [k, v.color]));
 
-      const TILES = [
-        { id: 0, type: 'start', name: '아주약품 본사', sub: '출발 +200만', icon: '🏢' },
-        { id: 1, type: 'product', group: '안과용제', efficacy: '안과용제', formulation: '점안액', icon: '👁️', name: '에이프레쉬점안액', category: '안과용제', basePrice: 60, form: 'eyedrop', c1: '#6366F1', c2: '#c7d2fe' },
-        { id: 2, type: 'sop', name: 'SOP 황금열쇠', sub: 'GMP 규정', icon: '📋' },
-        { id: 3, type: 'product', group: '안과용제', efficacy: '안과용제', formulation: '점안액', icon: '👁️', name: '옵타론점안액', category: '안과용제', basePrice: 80, form: 'eyedrop', c1: '#4f46e5', c2: '#a5b4fc' },
-        { id: 4, type: 'product', group: '근골격계', efficacy: '근골격계', formulation: '정제', icon: '🦴', name: '펠루원정', category: '근골격계', basePrice: 90, form: 'tablet', c1: '#8B5CF6', c2: '#ddd6fe' },
-        { id: 5, type: 'facility', name: '평택공장', sub: '생산기지', basePrice: 150, icon: '🏭' },
-        { id: 6, type: 'product', group: '근골격계', efficacy: '근골격계', formulation: '주사제', icon: '🦴', name: '메박신주', category: '근골격계', basePrice: 110, form: 'injection', c1: '#7c3aed', c2: '#c4b5fd' },
-
-        { id: 7, type: 'suspend', name: '제조업무정지', sub: '3턴 휴업', icon: '🚫' },
-        { id: 8, type: 'product', group: '신경/항감염계', efficacy: '신경/항감염계', formulation: '주사제', icon: '⚡', name: '아주시티콜린주', category: '신경/항감염계', basePrice: 130, form: 'injection', c1: '#EC4899', c2: '#fbcfe8' },
-        { id: 9, type: 'product', group: '신경/항감염계', efficacy: '신경/항감염계', formulation: '주사제', icon: '⚡', name: '아주아미카신주', category: '신경/항감염계', basePrice: 150, form: 'injection', c1: '#db2777', c2: '#f9a8d4' },
-        { id: 10, type: 'sop', name: 'SOP 황금열쇠', sub: 'GMP 규정', icon: '📋' },
-        { id: 11, type: 'product', group: '호흡기계', efficacy: '호흡기계', formulation: '시럽', icon: '🌬️', name: '아이스판F시럽', category: '호흡기계', basePrice: 170, form: 'syrup', c1: '#06B6D4', c2: '#a5f3fc' },
-        { id: 12, type: 'tax', name: 'GMP 실사비', sub: '100만 납부', amount: 100, icon: '🔎' },
-        { id: 13, type: 'product', group: '호흡기계', efficacy: '호흡기계', formulation: '정제', icon: '🌬️', name: '아나레보정', category: '호흡기계', basePrice: 190, form: 'tablet', c1: '#0891b2', c2: '#bae6fd' },
-
-        { id: 14, type: 'fund', name: '품질포상 기금', sub: '적립금 수령', icon: '🏆' },
-        { id: 15, type: 'product', group: '내분비계', efficacy: '내분비계', formulation: '정제', icon: '💧', name: '다파릴정', category: '내분비계', basePrice: 210, form: 'tablet', c1: '#F59E0B', c2: '#fde68a' },
-        { id: 16, type: 'product', group: '내분비계', efficacy: '내분비계', formulation: '서방정', icon: '💧', name: '엠파릴듀오서방정', category: '내분비계', basePrice: 230, form: 'duo', c1: '#d97706', c2: '#fef08a' },
-        { id: 17, type: 'sop', name: 'SOP 황금열쇠', sub: 'GMP 규정', icon: '📋' },
-        { id: 18, type: 'facility', name: '중앙연구소', sub: 'R&D 핵심', basePrice: 200, icon: '🔬' },
-        { id: 19, type: 'product', group: '비뇨기계', efficacy: '비뇨기계', formulation: '정제', icon: '🛡️', name: '썬카정', category: '비뇨기계', basePrice: 250, form: 'tablet', c1: '#3B82F6', c2: '#bfdbfe' },
-        { id: 20, type: 'product', group: '순환기계', efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '도베셀정', category: '순환기계', basePrice: 270, form: 'tablet', c1: '#EF4444', c2: '#fecaca' },
-
-        { id: 21, type: 'export', name: '해외수출', sub: '자유 이동', icon: '✈️' },
-        { id: 22, type: 'product', group: '순환기계', efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '안탁스정', category: '순환기계', basePrice: 300, form: 'tablet', c1: '#dc2626', c2: '#fbcfe8' },
-        { id: 23, type: 'sop', name: 'SOP 황금열쇠', sub: 'GMP 규정', icon: '📋' },
-        { id: 24, type: 'product', group: '호흡기계', efficacy: '호흡기계', formulation: '캡슐', icon: '🌬️', name: '브롱코박솜캡슐', category: '호흡기계', basePrice: 340, form: 'capsule', c1: '#06B6D4', c2: '#f8fafc' },
-        { id: 25, type: 'tax', name: '식약처 과징금', sub: '150만 납부', amount: 150, icon: '⚖️' },
-        { id: 26, type: 'product', group: '비뇨기계', efficacy: '비뇨기계', formulation: '캡슐', icon: '🛡️', name: '유로박솜캡슐', category: '비뇨기계 · TOP2', basePrice: 390, form: 'capsule', c1: '#3B82F6', c2: '#fde047' },
-        { id: 27, type: 'product', group: '순환기계', efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '크레트롤정', category: '순환기계 · TOP1', basePrice: 450, form: 'tablet', c1: '#EF4444', c2: '#fde047' },
+      // 4대 고정 주력 품목 (매 판 보드판 핵심 위치에 항상 고정 배치)
+      const FIXED_MAIN_PRODUCTS = [
+        { fixedId: 22, type: 'product', isFixedMain: true, group: '순환기계', efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '안탁스정', category: '순환기계 · 주력', basePrice: 300, form: 'tablet', c1: '#dc2626', c2: '#fbcfe8' },
+        { fixedId: 24, type: 'product', isFixedMain: true, group: '호흡기계', efficacy: '호흡기계', formulation: '캡슐', icon: '🌬️', name: '브롱코박솜캡슐', category: '호흡기계 · 주력', basePrice: 340, form: 'capsule', c1: '#06B6D4', c2: '#f8fafc' },
+        { fixedId: 26, type: 'product', isFixedMain: true, group: '내분비계', efficacy: '내분비계', formulation: '서방정', icon: '💧', name: '다파릴듀오서방정', category: '내분비계 · 주력', basePrice: 390, form: 'duo', c1: '#F59E0B', c2: '#fde047' },
+        { fixedId: 27, type: 'product', isFixedMain: true, group: '순환기계', efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '크레트롤정', category: '순환기계 · TOP1', basePrice: 450, form: 'tablet', c1: '#EF4444', c2: '#fde047' },
       ];
+
+      // 랜덤 출현 아주약품 전체 품목 풀 (23종 — 매 판 12종 무작위 선별 + 랜덤 배치)
+      const RANDOM_PRODUCT_POOL = [
+        // 순환기계
+        { efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '도베셀정', form: 'tablet', c1: '#EF4444', c2: '#fecaca' },
+        { efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '아나텔플러스정', form: 'tablet', c1: '#dc2626', c2: '#fca5a5' },
+        { efficacy: '순환기계', formulation: '정제', icon: '❤️', name: '아나탄정', form: 'tablet', c1: '#b91c1c', c2: '#fecaca' },
+        // 내분비계
+        { efficacy: '내분비계', formulation: '정제', icon: '💧', name: '다파릴정', form: 'tablet', c1: '#F59E0B', c2: '#fde68a' },
+        { efficacy: '내분비계', formulation: '정제', icon: '💧', name: '다파리나정', form: 'tablet', c1: '#d97706', c2: '#fef08a' },
+        { efficacy: '내분비계', formulation: '서방정', icon: '💧', name: '엠파릴듀오서방정', form: 'duo', c1: '#f59e0b', c2: '#fef08a' },
+        { efficacy: '내분비계', formulation: '정제', icon: '💧', name: '테네스정', form: 'tablet', c1: '#b45309', c2: '#fde68a' },
+        // 비뇨기계
+        { efficacy: '비뇨기계', formulation: '캡슐', icon: '🛡️', name: '유로박솜캡슐', form: 'capsule', c1: '#3B82F6', c2: '#fde047' },
+        { efficacy: '비뇨기계', formulation: '정제', icon: '🛡️', name: '썬카정', form: 'tablet', c1: '#2563eb', c2: '#bfdbfe' },
+        // 호흡기계
+        { efficacy: '호흡기계', formulation: '시럽', icon: '🌬️', name: '아이스판F시럽', form: 'syrup', c1: '#06B6D4', c2: '#a5f3fc' },
+        { efficacy: '호흡기계', formulation: '정제', icon: '🌬️', name: '아나레보정', form: 'tablet', c1: '#0891b2', c2: '#bae6fd' },
+        { efficacy: '호흡기계', formulation: '정제', icon: '🌬️', name: '카스몬정', form: 'tablet', c1: '#0e7490', c2: '#cffafe' },
+        // 근골격계
+        { efficacy: '근골격계', formulation: '정제', icon: '🦴', name: '펠루원정', form: 'tablet', c1: '#8B5CF6', c2: '#ddd6fe' },
+        { efficacy: '근골격계', formulation: '주사제', icon: '🦴', name: '메박신주', form: 'injection', c1: '#7c3aed', c2: '#c4b5fd' },
+        { efficacy: '근골격계', formulation: '정제', icon: '🦴', name: '아주록손정', form: 'tablet', c1: '#6d28d9', c2: '#e9d5ff' },
+        { efficacy: '근골격계', formulation: '캡슐', icon: '🦴', name: '트로돈캡슐', form: 'capsule', c1: '#8b5cf6', c2: '#ede9fe' },
+        { efficacy: '근골격계', formulation: '캡슐', icon: '🦴', name: '보믹캡슐', form: 'capsule', c1: '#7e22ce', c2: '#f3e8ff' },
+        // 소화기계
+        { efficacy: '소화기계', formulation: '캡슐', icon: '🌿', name: '정장생캡슐', form: 'capsule', c1: '#10B981', c2: '#a7f3d0' },
+        // 안과용제
+        { efficacy: '안과용제', formulation: '점안액', icon: '👁️', name: '에이프레쉬점안액', form: 'eyedrop', c1: '#6366F1', c2: '#c7d2fe' },
+        { efficacy: '안과용제', formulation: '점안액', icon: '👁️', name: '엑솔점안액', form: 'eyedrop', c1: '#4338ca', c2: '#c7d2fe' },
+        { efficacy: '안과용제', formulation: '점안액', icon: '👁️', name: '옵타론점안액', form: 'eyedrop', c1: '#4f46e5', c2: '#a5b4fc' },
+        // 신경/항감염계
+        { efficacy: '신경/항감염계', formulation: '주사제', icon: '⚡', name: '아주시티콜린주', form: 'injection', c1: '#EC4899', c2: '#fbcfe8' },
+        { efficacy: '신경/항감염계', formulation: '주사제', icon: '⚡', name: '아주아미카신주', form: 'injection', c1: '#db2777', c2: '#f9a8d4' },
+      ];
+
+      let TILES = [];
+
+      function pickRandomBoardProducts(count = 12) {
+        const shuffle = (arr) => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        const picked = [];
+        const usedNames = new Set();
+        const addOne = (item) => {
+          if (!item || usedNames.has(item.name)) return false;
+          usedNames.add(item.name);
+          picked.push(item);
+          return true;
+        };
+
+        // 고정 주력 품목(내분비계·호흡기계)과 시너지가 잘 형성되도록 각 1종씩 우선 포함
+        const endoCandidates = shuffle(RANDOM_PRODUCT_POOL.filter((p) => p.efficacy === '내분비계'));
+        const respCandidates = shuffle(RANDOM_PRODUCT_POOL.filter((p) => p.efficacy === '호흡기계'));
+        addOne(endoCandidates[0]);
+        addOne(respCandidates[0]);
+
+        // 나머지 효능군에서 2개씩 묶어 시너지가 풍부하게 나오도록 무작위 추출
+        const otherGroups = shuffle(['비뇨기계', '근골격계', '안과용제', '신경/항감염계', '순환기계', '소화기계']);
+        for (const eff of otherGroups) {
+          if (picked.length >= count) break;
+          const cands = shuffle(RANDOM_PRODUCT_POOL.filter((p) => p.efficacy === eff && !usedNames.has(p.name)));
+          if (cands.length >= 2 && picked.length + 2 <= count) {
+            addOne(cands[0]);
+            addOne(cands[1]);
+          }
+        }
+
+        // 남은 자리는 전체 풀에서 완전 랜덤 채우기
+        const rest = shuffle(RANDOM_PRODUCT_POOL.filter((p) => !usedNames.has(p.name)));
+        for (const item of rest) {
+          if (picked.length >= count) break;
+          addOne(item);
+        }
+        return shuffle(picked);
+      }
+
+      function randomizeBoardTiles() {
+        const shuffle = (arr) => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        const board = new Array(28);
+        // 4개 코너 고정
+        board[0]  = { id: 0,  type: 'start',   name: '아주약품 본사', sub: '출발 +200만', icon: '🏢' };
+        board[7]  = { id: 7,  type: 'suspend', name: '제조업무정지', sub: '3턴 휴업', icon: '🚫' };
+        board[14] = { id: 14, type: 'fund',    name: '품질포상 기금', sub: '적립금 수령', icon: '🏆' };
+        board[21] = { id: 21, type: 'export',  name: '해외수출', sub: '자유 이동', icon: '✈️' };
+
+        // 4대 주력 품목 고정 배치 (안탁스정, 브롱코박솜캡슐, 다파릴듀오서방정, 크레트롤정)
+        FIXED_MAIN_PRODUCTS.forEach((fp) => {
+          board[fp.fixedId] = { ...fp, id: fp.fixedId };
+        });
+
+        // 4개 변의 남은 빈 슬롯 (총 20칸)
+        const sideSlots = [
+          shuffle([1, 2, 3, 4, 5, 6]),
+          shuffle([8, 9, 10, 11, 12, 13]),
+          shuffle([15, 16, 17, 18, 19, 20]),
+          shuffle([23, 25]),
+        ];
+
+        // 각 변마다 SOP 황금열쇠 1개씩 랜덤 배치 (총 4개)
+        for (let s = 0; s < 4; s++) {
+          const sopId = sideSlots[s].pop();
+          board[sopId] = { id: sopId, type: 'sop', name: 'SOP 황금열쇠', sub: 'GMP 규정', icon: '📋' };
+        }
+
+        // 특수시설 2개 + 세금 2개 랜덤 배치 (4변에 고르게 분산)
+        const specialCards = [
+          { type: 'facility', name: '평택공장', sub: '생산기지', basePrice: 150, icon: '🏭' },
+          { type: 'facility', name: '중앙연구소', sub: 'R&D 핵심', basePrice: 200, icon: '🔬' },
+          { type: 'tax', name: 'GMP 실사비', sub: '100만 납부', amount: 100, icon: '🔎' },
+          { type: 'tax', name: '식약처 과징금', sub: '150만 납부', amount: 150, icon: '⚖️' },
+        ];
+        const specialSideOrder = shuffle([0, 1, 2, 3]);
+        specialCards.forEach((sc, idx) => {
+          const slotId = sideSlots[specialSideOrder[idx]].pop();
+          board[slotId] = { ...sc, id: slotId };
+        });
+
+        // 남은 12개 품목 슬롯을 ID 순으로 정렬 후 랜덤 선별된 12개 품목 배치 (위치별 밸런스 가격 부여)
+        const prodSlotIds = sideSlots.flat().sort((a, b) => a - b);
+        const priceCurve = [60, 80, 90, 110, 130, 150, 170, 190, 210, 230, 250, 270];
+        const randomProducts = pickRandomBoardProducts(prodSlotIds.length);
+        prodSlotIds.forEach((slotId, idx) => {
+          const rp = randomProducts[idx];
+          board[slotId] = {
+            id: slotId,
+            type: 'product',
+            isFixedMain: false,
+            group: rp.efficacy,
+            efficacy: rp.efficacy,
+            formulation: rp.formulation,
+            icon: rp.icon,
+            name: rp.name,
+            category: rp.efficacy,
+            basePrice: priceCurve[idx] || 150,
+            form: rp.form,
+            c1: rp.c1,
+            c2: rp.c2,
+          };
+        });
+
+        TILES = board;
+      }
+
+      randomizeBoardTiles();
 
       function getGridCoord(id) {
         if (id <= 7) return { row: 8, col: 8 - id };
@@ -4596,8 +4729,8 @@
       }
 
       function getTileTypoClass(tile) {
-        if (tile.id === 26 || tile.id === 27) return 'typo-top';
-        if ([11, 13, 15, 16, 19, 20, 22, 24].includes(tile.id)) return 'typo-major';
+        if (tile.isFixedMain) return 'typo-top';
+        if (tile.type === 'product' && tile.basePrice >= 170) return 'typo-major';
         if (tile.type === 'facility' || tile.type === 'export') return 'typo-facility';
         if (tile.type === 'sop' || tile.type === 'tax' || tile.type === 'suspend') return 'typo-stamp';
         return '';
@@ -5012,7 +5145,8 @@
         const own = ownership[tileId];
         if (!own) return 0;
         if (tile.type === 'facility') {
-          const both = ownership[5]?.ownerId === own.ownerId && ownership[18]?.ownerId === own.ownerId;
+          const facIds = TILES.filter((t) => t.type === 'facility').map((t) => t.id);
+          const both = facIds.length >= 2 && facIds.every((fid) => ownership[fid]?.ownerId === own.ownerId);
           return both ? 200 : 90;
         }
         const tollFactors = [0.35, 0.75, 1.35, 2.2, 3.6];
@@ -5514,7 +5648,8 @@
           : `<span class="tt-owner-pill" style="background:rgba(148,163,184,0.25);color:#cbd5e1;">미개발</span>`;
 
         if (tile.type === 'facility') {
-          const both = ownerObj && ownership[5]?.ownerId === ownerObj.id && ownership[18]?.ownerId === ownerObj.id;
+          const facIds = TILES.filter((t) => t.type === 'facility').map((t) => t.id);
+          const both = ownerObj && facIds.length >= 2 && facIds.every((fid) => ownership[fid]?.ownerId === ownerObj.id);
           tileTooltip.innerHTML = `
             <div class="tt-head">
               <div>
@@ -6248,6 +6383,8 @@
       }
 
       function initGame(diffLv) {
+        randomizeBoardTiles();
+        buildBoardDOM();
         currentDiff = DIFFICULTIES.find((d) => d.lv === diffLv) || DIFFICULTIES[0];
         const kimPreset = TEAM_PRESETS[0];
         players = [
@@ -6537,7 +6674,7 @@
           const rawTax = Math.round((tile.amount * currentDiff.fineMult) / 10) * 10;
           await showEventFlipCard({
             player: p,
-            code: tile.id === 25 ? 'MFDS-PENALTY' : 'GMP-AUDIT',
+            code: tile.amount >= 150 ? 'MFDS-PENALTY' : 'GMP-AUDIT',
             title: `${tile.name} 부과!`,
             desc: `${p.name}에 ${tile.name} ${rawTax}만원이 부과되었습니다.\n납부 금액은 품질포상 기금에 적립됩니다.`,
             theme: 'tax',
